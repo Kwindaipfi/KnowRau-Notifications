@@ -2,7 +2,9 @@ package org.BrainWaze.notification.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.BrainWaze.notification.dto.NotificationResponse;
+
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -18,28 +20,17 @@ public class NotificationWebSocketService {
             NotificationResponse notification
     ) {
 
-        try {
+        messagingTemplate.convertAndSendToUser(
+                recipientUserId,
+                "/queue/notifications",
+                notification
+        );
 
-            messagingTemplate.convertAndSendToUser(
-                    recipientUserId,
-                    "/queue/notifications",
-                    notification
-            );
-
-            log.info(
-                    "Notification {} sent to user {}",
-                    notification.id(),
-                    recipientUserId
-            );
-
-        } catch (Exception exception) {
-
-            log.error(
-                    "Failed to deliver notification to user {}",
-                    recipientUserId,
-                    exception
-            );
-        }
+        log.debug(
+                "Notification {} submitted to WebSocket broker for user {}",
+                notification.id(),
+                recipientUserId
+        );
     }
 
     public void sendUnreadCount(
@@ -47,21 +38,16 @@ public class NotificationWebSocketService {
             long unreadCount
     ) {
 
-        try {
+        messagingTemplate.convertAndSendToUser(
+                recipientUserId,
+                "/queue/unread-count",
+                unreadCount
+        );
 
-            messagingTemplate.convertAndSendToUser(
-                    recipientUserId,
-                    "/queue/unread-count",
-                    unreadCount
-            );
-
-        } catch (Exception exception) {
-
-            log.error(
-                    "Failed to deliver unread count to user {}",
-                    recipientUserId,
-                    exception
-            );
-        }
+        log.debug(
+                "Unread count {} submitted to WebSocket broker for user {}",
+                unreadCount,
+                recipientUserId
+        );
     }
 }

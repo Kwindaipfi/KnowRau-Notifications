@@ -1,19 +1,28 @@
 package org.BrainWaze.notification.service;
 
 import lombok.RequiredArgsConstructor;
+
 import org.BrainWaze.notification.dto.CreateNotificationRequest;
-import org.BrainWaze.notification.dto.NotificationCreatedEvent;
 import org.BrainWaze.notification.dto.NotificationResponse;
+import org.BrainWaze.notification.dto.NotificationUnreadCountChangedEvent;
+
 import org.BrainWaze.notification.entity.Notification;
+import org.BrainWaze.notification.entity.NotificationOutbox;
+
+import org.BrainWaze.notification.repository.NotificationOutboxRepository;
 import org.BrainWaze.notification.repository.NotificationRepository;
+
 import org.springframework.context.ApplicationEventPublisher;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -23,11 +32,20 @@ import java.time.Instant;
 public class NotificationService {
 
     private final NotificationRepository repository;
+
+    private final NotificationOutboxRepository outboxRepository;
+
+    private final NotificationIdempotencyLock idempotencyLock;
+
     private final ApplicationEventPublisher eventPublisher;
-    private final NotificationWebSocketService webSocketService;
 
     @Transactional
     public NotificationResponse create(CreateNotificationRequest request) {
+
+        validateIdempotencyKey(request);
+
+        // Prevent concurrent creation of the same notification.
+        idempotencyLock.lock(request);
 
         var existing = repository
                 .findByRecipientUserIdAndTypeAndReferenceTypeAndReferenceId(
@@ -56,18 +74,85 @@ public class NotificationService {
 
         Notification saved = repository.saveAndFlush(notification);
 
-        NotificationResponse response = NotificationResponse.from(saved);
+        createOutboxJobs(saved, request);
 
         eventPublisher.publishEvent(
-                new NotificationCreatedEvent(
-                        saved.getRecipientUserId(),
-                        response,
-                        request.recipientEmail(),
-                        request.recipientPhone()
+                new NotificationUnreadCountChangedEvent(
+                        saved.getRecipientUserId()
                 )
         );
 
-        return response;
+        return NotificationResponse.from(saved);
+    }
+
+    private void validateIdempotencyKey(
+            CreateNotificationRequest request
+    ) {
+
+        if (!StringUtils.hasText(request.referenceType())
+                || !StringUtils.hasText(request.referenceId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "referenceType and referenceId are required for idempotent notifications"
+            );
+        }
+    }
+
+    private void createOutboxJobs(
+            Notification notification,
+            CreateNotificationRequest request
+    ) {
+
+        createOutboxJob(
+                notification.getId(),
+                "WEBSOCKET",
+                null
+        );
+
+        if (StringUtils.hasText(request.recipientEmail())) {
+
+            createOutboxJob(
+                    notification.getId(),
+                    "EMAIL",
+                    request.recipientEmail()
+            );
+        }
+
+        if (StringUtils.hasText(request.recipientPhone())) {
+
+            createOutboxJob(
+                    notification.getId(),
+                    "SMS",
+                    request.recipientPhone()
+            );
+        }
+    }
+
+    private void createOutboxJob(
+            Long notificationId,
+            String channel,
+            String recipientAddress
+    ) {
+
+        if (outboxRepository.existsByNotificationIdAndChannel(
+                notificationId,
+                channel
+        )) {
+            return;
+        }
+
+        NotificationOutbox job = NotificationOutbox.builder()
+                .notificationId(notificationId)
+                .channel(channel)
+                .recipientAddress(recipientAddress)
+                .status("PENDING")
+                .attempts(0)
+                .nextAttemptAt(Instant.now())
+                .createdAt(Instant.now())
+                .build();
+
+        outboxRepository.save(job);
     }
 
     @Transactional(readOnly = true)
@@ -86,9 +171,13 @@ public class NotificationService {
 
         Page<Notification> notifications = unreadOnly
                 ? repository.findByRecipientUserIdAndReadFalseOrderByCreatedAtDesc(
-                userId, pageable)
+                userId,
+                pageable
+        )
                 : repository.findByRecipientUserIdOrderByCreatedAtDesc(
-                userId, pageable);
+                userId,
+                pageable
+        );
 
         return notifications.map(NotificationResponse::from);
     }
@@ -117,13 +206,7 @@ public class NotificationService {
 
             repository.save(notification);
 
-            long unreadCount = repository
-                    .countByRecipientUserIdAndReadFalse(userId);
-
-            webSocketService.sendUnreadCount(
-                    userId,
-                    unreadCount
-            );
+            publishUnreadCountChanged(userId);
         }
 
         return NotificationResponse.from(notification);
@@ -137,13 +220,9 @@ public class NotificationService {
                 Instant.now()
         );
 
-        long unreadCount = repository
-                .countByRecipientUserIdAndReadFalse(userId);
-
-        webSocketService.sendUnreadCount(
-                userId,
-                unreadCount
-        );
+        if (updated > 0) {
+            publishUnreadCountChanged(userId);
+        }
 
         return updated;
     }
@@ -164,15 +243,15 @@ public class NotificationService {
         repository.delete(notification);
 
         if (wasUnread) {
-
-            long unreadCount = repository
-                    .countByRecipientUserIdAndReadFalse(userId);
-
-            webSocketService.sendUnreadCount(
-                    userId,
-                    unreadCount
-            );
+            publishUnreadCountChanged(userId);
         }
+    }
+
+    private void publishUnreadCountChanged(String userId) {
+
+        eventPublisher.publishEvent(
+                new NotificationUnreadCountChangedEvent(userId)
+        );
     }
 
     private Notification getOwnedNotification(
@@ -198,9 +277,11 @@ public class NotificationService {
     }
 
     private int clampSize(int size) {
+
         if (size <= 0) {
             return 20;
         }
+
         return Math.min(size, 100);
     }
 }
