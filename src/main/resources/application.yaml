@@ -59,7 +59,7 @@ server:
 
 security:
   jwt:
-    secret: "YTg3NmY0ZDJkNjY5NjQ1M2Q3YzM5NzQ0YzY0N2QyZjQ5YzJhZDY0YjM3Zg=="
+    secret: "my-super-strong-secret-key-which-is-long"
   service:
     token: "notification-service-dev-token-2026"
 

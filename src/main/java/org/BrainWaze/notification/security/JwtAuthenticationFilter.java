@@ -3,6 +3,7 @@ package org.BrainWaze.notification.security;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -19,16 +20,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Authenticates end users (tutors/students) from the Bearer JWT.
- * Sets the authenticated principal name to the user id, so controllers can
- * read it from the Authentication/Principal.
- */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+
+    private static final String ACCESS_TOKEN_COOKIE = "accessToken";
+
+    private static final org.slf4j.Logger logger =
+            org.slf4j.LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Override
     protected void doFilterInternal(
@@ -37,43 +38,100 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String header = request.getHeader("Authorization");
-
-        // If a service-token principal is already set, don't override it.
         boolean alreadyAuthenticated =
                 SecurityContextHolder.getContext().getAuthentication() != null;
 
-        if (!alreadyAuthenticated
-                && StringUtils.hasText(header)
-                && header.startsWith("Bearer ")) {
+        if (!alreadyAuthenticated) {
 
-            String token = header.substring(7);
+            String token = extractBearerToken(request);
 
-            try {
-                Claims claims = jwtService.parse(token);
-                String userId = jwtService.extractUserId(claims);
-                String role = jwtService.extractRole(claims);
+            // If no Bearer token exists, try the accessToken cookie.
+            if (!StringUtils.hasText(token)) {
+                token = extractCookieToken(request);
+            }
 
-                if (StringUtils.hasText(userId)) {
-                    List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-                    authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
-                    if (StringUtils.hasText(role)) {
-                        authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+            if (StringUtils.hasText(token)) {
+
+                try {
+                    Claims claims = jwtService.parse(token);
+
+                    String userId = jwtService.extractUserId(claims);
+                    String role = jwtService.extractRole(claims);
+
+                    if (StringUtils.hasText(userId)) {
+
+                        List<SimpleGrantedAuthority> authorities =
+                                new ArrayList<>();
+
+                        authorities.add(
+                                new SimpleGrantedAuthority("ROLE_USER")
+                        );
+
+                        if (StringUtils.hasText(role)) {
+                            authorities.add(
+                                    new SimpleGrantedAuthority("ROLE_" + role)
+                            );
+                        }
+
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        userId,
+                                        null,
+                                        authorities
+                                );
+
+                        authentication.setDetails(
+                                new WebAuthenticationDetailsSource()
+                                        .buildDetails(request)
+                        );
+
+                        SecurityContextHolder.getContext()
+                                .setAuthentication(authentication);
                     }
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(userId, null, authorities);
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource().buildDetails(request));
+                } catch (Exception ex) {
 
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    SecurityContextHolder.clearContext();
+
+                    logger.warn(
+                            "JWT authentication failed: {}",
+                            ex.getMessage()
+                    );
                 }
-            } catch (Exception ex) {
-                // Invalid/expired token: leave the context unauthenticated.
-                SecurityContextHolder.clearContext();
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private String extractBearerToken(HttpServletRequest request) {
+
+        String header = request.getHeader("Authorization");
+
+        if (StringUtils.hasText(header)
+                && header.startsWith("Bearer ")) {
+
+            return header.substring(7);
+        }
+
+        return null;
+    }
+
+    private String extractCookieToken(HttpServletRequest request) {
+
+        Cookie[] cookies = request.getCookies();
+
+        if (cookies == null) {
+            return null;
+        }
+
+        for (Cookie cookie : cookies) {
+
+            if (ACCESS_TOKEN_COOKIE.equals(cookie.getName())) {
+                return cookie.getValue();
+            }
+        }
+
+        return null;
     }
 }

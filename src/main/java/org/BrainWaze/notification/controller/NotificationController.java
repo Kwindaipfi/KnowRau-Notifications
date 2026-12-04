@@ -14,6 +14,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class NotificationController {
 
     private final NotificationService service;
@@ -39,17 +40,9 @@ public class NotificationController {
     }
 
     @PatchMapping("/read-all")
-    public ResponseEntity<Map<String, Integer>> markAllRead(
-            Authentication authentication
-    ) {
-
-        int updated = service.markAllRead(
-                currentUserId(authentication)
-        );
-
-        return ResponseEntity.ok(
-                Map.of("updated", updated)
-        );
+    public ResponseEntity<Map<String, Integer>> markAllRead(Authentication authentication) {
+        int updated = service.markAllRead(currentUserId(authentication));
+        return ResponseEntity.ok(Map.of("updated", updated));
     }
 
     @DeleteMapping("/{id}")
@@ -67,11 +60,9 @@ public class NotificationController {
     }
 
     private String currentUserId(Authentication authentication) {
-
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new IllegalStateException("Unauthenticated user");
         }
-
         return authentication.getName();
     }
 }

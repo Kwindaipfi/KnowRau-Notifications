@@ -39,8 +39,7 @@ public class SecurityConfig {
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
+                                SessionCreationPolicy.STATELESS)
                 )
 
                 .authorizeHttpRequests(auth -> auth
@@ -69,7 +68,7 @@ public class SecurityConfig {
                         UsernamePasswordAuthenticationFilter.class
                 )
 
-                .addFilterBefore(
+                .addFilterAfter(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 );
