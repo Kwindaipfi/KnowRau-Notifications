@@ -12,6 +12,7 @@ import org.BrainWaze.notification.entity.Notification;
 import org.BrainWaze.notification.entity.NotificationOutbox;
 import org.BrainWaze.notification.entity.NotificationPreference;
 
+import org.BrainWaze.notification.entity.NotificationType;
 import org.BrainWaze.notification.repository.NotificationPreferenceRepository;
 import org.BrainWaze.notification.repository.NotificationRepository;
 
@@ -74,7 +75,7 @@ public class NotificationDeliveryService {
 
     private void deliverWebSocket(Notification notification) {
 
-        String userId = notification.getRecipientUserId();
+        Long userId = notification.getRecipientUserId();
 
         NotificationResponse response =
                 NotificationResponse.from(notification);
@@ -111,7 +112,14 @@ public class NotificationDeliveryService {
         NotificationPreference preferences =
                 getPreferences(notification.getRecipientUserId());
 
-        if (!preferences.isEmailEnabled()) {
+        if (!isEmailAllowed(notification.getType(), preferences)) {
+
+            log.info(
+                    "Email delivery skipped for notification {} of type {}. User preference disabled.",
+                    notification.getId(),
+                    notification.getType()
+            );
+
             return false;
         }
 
@@ -139,7 +147,7 @@ public class NotificationDeliveryService {
         }
 
         NotificationPreference preferences =
-                getPreferences(notification.getRecipientUserId());
+                getPreferences(Long.valueOf(notification.getRecipientUserId()));
 
         if (!preferences.isSmsEnabled()) {
             return false;
@@ -166,11 +174,79 @@ public class NotificationDeliveryService {
         return false;
     }
 
-    private NotificationPreference getPreferences(String userId) {
+    private NotificationPreference getPreferences(Long userId) {
 
         return preferenceRepository.findById(userId)
                 .orElseGet(() ->
                         NotificationPreference.defaultsFor(userId)
                 );
+    }
+
+    private boolean isEmailAllowed(
+            NotificationType type,
+            NotificationPreference preferences
+    ) {
+
+        // Essential transactional notifications cannot be disabled.
+
+        switch (type) {
+
+            case SESSION_BOOKED:
+            case SESSION_CANCELLED:
+            case SESSION_RESCHEDULED:
+
+            case PAYMENT_SUCCESSFUL:
+            case PAYMENT_FAILED:
+            case PAYMENT_REFUNDED:
+
+                return true;
+        }
+
+        // Optional notifications respect the user's email preference.
+
+        if (!preferences.isEmailEnabled()) {
+            return false;
+        }
+
+        return switch (type) {
+
+            // Session reminders
+
+            case SESSION_REMINDER_24_HOURS ->
+                    preferences.isReminder24HoursEnabled();
+
+            case SESSION_REMINDER_1_HOUR ->
+                    preferences.isReminder1HourEnabled();
+
+            // Legacy generic reminder:
+            // Its interval is unknown, so allow it if either reminder
+            // category remains enabled.
+
+            case SESSION_REMINDER ->
+                    preferences.isReminder24HoursEnabled()
+                            || preferences.isReminder1HourEnabled();
+
+            // Tutor offers
+
+            case OFFER_RECEIVED,
+                 OFFER_ACCEPTED,
+                 OFFER_DECLINED,
+                 REQUEST_SELECTED ->
+                    preferences.isTutorOffersEnabled();
+
+            // Reviews
+
+            case REVIEW_RECEIVED ->
+                    preferences.isReviewNotificationsEnabled();
+
+            // Announcements
+
+            case ANNOUNCEMENT ->
+                    preferences.isAnnouncementsEnabled();
+
+            // Other notification types retain existing behaviour.
+
+            default -> true;
+        };
     }
 }

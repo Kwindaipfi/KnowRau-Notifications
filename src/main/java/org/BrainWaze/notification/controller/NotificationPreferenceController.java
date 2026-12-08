@@ -22,11 +22,10 @@ public class NotificationPreferenceController {
 
     @GetMapping
     public ResponseEntity<NotificationPreferenceResponse> getPreferences(
-            Authentication authentication
+            Authentication  authentication
     ) {
 
-        String userId = authentication.getName();
-
+        Long userId = Long.valueOf(authentication.getName());
         NotificationPreferenceResponse response =
                 preferenceService.getPreferences(userId);
 
@@ -36,13 +35,12 @@ public class NotificationPreferenceController {
     @PutMapping
     public ResponseEntity<NotificationPreferenceResponse> updatePreferences(
             Authentication authentication,
-            @Valid @RequestBody NotificationPreferenceRequest request
-    ) {
+            @Valid @RequestBody NotificationPreferenceRequest request) {
 
-        String userId = authentication.getName();
+        Long userId = Long.valueOf(authentication.getName());
+        System.out.print("=========== Updating preferences for user: " + userId);
 
-        NotificationPreferenceResponse response =
-                preferenceService.updatePreferences(userId, request);
+        NotificationPreferenceResponse response = preferenceService.updatePreferences(userId, request);
 
         return ResponseEntity.ok(response);
     }

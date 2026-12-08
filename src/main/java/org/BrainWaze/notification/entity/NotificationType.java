@@ -9,10 +9,14 @@ public enum NotificationType {
     OFFER_DECLINED,
 
     // Sessions
+    // Sessions
     SESSION_BOOKED,
     SESSION_RESCHEDULED,
     SESSION_CANCELLED,
     SESSION_REMINDER,
+    SESSION_REMINDER_24_HOURS,
+    SESSION_REMINDER_1_HOUR,
+    SESSION_REMINDER_15_MINUTES,
     SESSION_COMPLETED,
 
     // Payments
@@ -25,6 +29,9 @@ public enum NotificationType {
 
     // Reviews
     REVIEW_RECEIVED,
+
+    // Announcements
+    ANNOUNCEMENT,
 
     // Account
     ACCOUNT_UPDATE,

@@ -16,7 +16,7 @@ public class NotificationUnreadCountQueryService {
             readOnly = true,
             propagation = Propagation.REQUIRES_NEW
     )
-    public long getUnreadCount(String userId) {
+    public long getUnreadCount(Long userId) {
 
         return repository.countByRecipientUserIdAndReadFalse(userId);
     }

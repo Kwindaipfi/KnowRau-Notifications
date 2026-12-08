@@ -1,34 +1,27 @@
 package org.BrainWaze.notification.channel;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.BrainWaze.notification.config.NotificationChannelProperties;
 import org.BrainWaze.notification.entity.Notification;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+
+import org.BrainWaze.notification.service.EmailTemplateService;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class EmailNotificationChannel implements NotificationChannel {
-
-    private static final Logger log =
-            LoggerFactory.getLogger(EmailNotificationChannel.class);
 
     private final JavaMailSender mailSender;
     private final NotificationChannelProperties properties;
-    private final String mailHost;
-
-    public EmailNotificationChannel(
-            JavaMailSender mailSender,
-            NotificationChannelProperties properties,
-            @Value("${spring.mail.host:}") String mailHost) {
-
-        this.mailSender = mailSender;
-        this.properties = properties;
-        this.mailHost = mailHost;
-    }
+    private final EmailTemplateService emailTemplateService;
 
     @Override
     public String name() {
@@ -37,67 +30,76 @@ public class EmailNotificationChannel implements NotificationChannel {
 
     @Override
     public boolean isEnabled() {
-        return properties.getEmail().isEnabled()
-                && StringUtils.hasText(mailHost);
+        return properties.getEmail().isEnabled();
     }
 
     @Override
-    public void send(Notification notification, String recipientAddress) {
+    public void send(
+            Notification notification,
+            String recipientAddress
+    ) {
 
         if (!isEnabled()) {
-            return;
+            throw new IllegalStateException(
+                    "TAMAsi email channel is disabled"
+            );
         }
 
         if (!StringUtils.hasText(recipientAddress)) {
             throw new IllegalArgumentException(
-                    "Email recipient address is missing for notification "
-                            + notification.getId()
+                    "Recipient email address is required"
             );
         }
 
-        SimpleMailMessage message = new SimpleMailMessage();
+        try {
 
-        message.setFrom(formatFrom());
-        message.setTo(recipientAddress);
-        message.setSubject(notification.getTitle());
-        message.setText(buildBody(notification));
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
 
-        mailSender.send(message);
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    mimeMessage,
+                    true,
+                    "UTF-8"
+            );
 
-        log.info(
-                "Email successfully sent for notification {}",
-                notification.getId()
-        );
-    }
+            helper.setFrom(
+                    properties.getEmail().getFrom(),
+                    properties.getEmail().getFromName()
+            );
 
-    private String formatFrom() {
+            helper.setTo(recipientAddress);
 
-        NotificationChannelProperties.Email email =
-                properties.getEmail();
+            helper.setSubject(notification.getTitle());
 
-        if (StringUtils.hasText(email.getFromName())) {
-            return email.getFromName()
-                    + " <"
-                    + email.getFrom()
-                    + ">";
+            String htmlContent =
+                    emailTemplateService.renderNotificationEmail(notification);
+
+            String plainText =
+                    notification.getTitle()
+                            + "\n\n"
+                            + notification.getMessage();
+
+            helper.setText(plainText, htmlContent);
+
+            mailSender.send(mimeMessage);
+
+            log.info(
+                    "TAMAsi email sent successfully. Notification ID: {}, Recipient: {}",
+                    notification.getId(),
+                    recipientAddress
+            );
+
+        } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
+
+            log.error(
+                    "Failed to send TAMAsi email. Notification ID: {}",
+                    notification.getId(),
+                    ex
+            );
+
+            throw new RuntimeException(
+                    "Failed to send email notification",
+                    ex
+            );
         }
-
-        return email.getFrom();
-    }
-
-    private String buildBody(Notification notification) {
-
-        StringBuilder body = new StringBuilder();
-
-        body.append(notification.getMessage());
-
-        if (StringUtils.hasText(notification.getLink())) {
-            body.append("\n\nOpen BrainWaze: ")
-                    .append(notification.getLink());
-        }
-
-        body.append("\n\n— BrainWaze");
-
-        return body.toString();
     }
 }

@@ -4,11 +4,19 @@ import jakarta.validation.constraints.NotNull;
 
 public record NotificationPreferenceRequest(
 
-        @NotNull(message = "Email preference is required")
-        Boolean emailEnabled,
+        @NotNull Boolean emailEnabled,
 
-        @NotNull(message = "SMS preference is required")
-        Boolean smsEnabled
+        @NotNull Boolean smsEnabled,
+
+        @NotNull Boolean reminder24HoursEnabled,
+
+        @NotNull Boolean reminder1HourEnabled,
+
+        @NotNull Boolean tutorOffersEnabled,
+
+        @NotNull Boolean reviewNotificationsEnabled,
+
+        @NotNull Boolean announcementsEnabled
 
 ) {
 }

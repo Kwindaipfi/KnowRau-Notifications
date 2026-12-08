@@ -16,12 +16,12 @@ public class NotificationWebSocketService {
     private final SimpMessagingTemplate messagingTemplate;
 
     public void sendNotification(
-            String recipientUserId,
+            Long recipientUserId,
             NotificationResponse notification
     ) {
 
         messagingTemplate.convertAndSendToUser(
-                recipientUserId,
+                String.valueOf(recipientUserId),
                 "/queue/notifications",
                 notification
         );
@@ -34,12 +34,12 @@ public class NotificationWebSocketService {
     }
 
     public void sendUnreadCount(
-            String recipientUserId,
+            Long recipientUserId,
             long unreadCount
     ) {
 
         messagingTemplate.convertAndSendToUser(
-                recipientUserId,
+                String.valueOf(recipientUserId),
                 "/queue/unread-count",
                 unreadCount
         );

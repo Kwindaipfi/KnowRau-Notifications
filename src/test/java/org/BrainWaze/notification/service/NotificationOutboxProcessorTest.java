@@ -1,4 +1,4 @@
-package java.org.BrainWaze.notification.service;
+package org.BrainWaze.notification.service;
 
 import org.BrainWaze.notification.entity.NotificationOutbox;
 

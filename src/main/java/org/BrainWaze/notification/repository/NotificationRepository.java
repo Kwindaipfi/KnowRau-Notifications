@@ -15,19 +15,19 @@ import java.util.Optional;
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
     Page<Notification> findByRecipientUserIdOrderByCreatedAtDesc(
-            String recipientUserId,
+            Long recipientUserId,
             Pageable pageable
     );
 
     Page<Notification> findByRecipientUserIdAndReadFalseOrderByCreatedAtDesc(
-            String recipientUserId,
+            Long recipientUserId,
             Pageable pageable
     );
 
-    long countByRecipientUserIdAndReadFalse(String recipientUserId);
+    long countByRecipientUserIdAndReadFalse(Long recipientUserId);
 
     boolean existsByRecipientUserIdAndTypeAndReferenceTypeAndReferenceId(
-            String recipientUserId,
+            Long recipientUserId,
             NotificationType type,
             String referenceType,
             String referenceId
@@ -42,12 +42,12 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
            AND n.read = false
         """)
     int markAllRead(
-            @Param("userId") String userId,
+            @Param("userId") Long userId,
             @Param("readAt") Instant readAt
     );
 
     Optional<Notification> findByRecipientUserIdAndTypeAndReferenceTypeAndReferenceId(
-            String recipientUserId,
+            Long recipientUserId,
             NotificationType type,
             String referenceType,
             String referenceId

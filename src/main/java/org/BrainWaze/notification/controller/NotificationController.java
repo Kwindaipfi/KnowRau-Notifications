@@ -51,18 +51,15 @@ public class NotificationController {
             @PathVariable Long id
     ) {
 
-        service.deleteNotification(
-                currentUserId(authentication),
-                id
-        );
+        service.deleteNotification(currentUserId(authentication), id);
 
         return ResponseEntity.noContent().build();
     }
 
-    private String currentUserId(Authentication authentication) {
+    private Long currentUserId(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new IllegalStateException("Unauthenticated user");
         }
-        return authentication.getName();
+        return Long.valueOf(authentication.getName());
     }
 }

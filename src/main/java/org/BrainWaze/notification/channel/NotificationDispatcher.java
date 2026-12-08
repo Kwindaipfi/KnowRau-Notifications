@@ -1,5 +1,6 @@
 package org.BrainWaze.notification.channel;
 
+import lombok.RequiredArgsConstructor;
 import org.BrainWaze.notification.entity.Notification;
 import org.BrainWaze.notification.entity.NotificationPreference;
 import org.BrainWaze.notification.repository.NotificationPreferenceRepository;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
  * by the time this runs.
  */
 @Component
+@RequiredArgsConstructor
 public class NotificationDispatcher {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationDispatcher.class);
@@ -23,14 +25,14 @@ public class NotificationDispatcher {
     private final SmsNotificationChannel smsChannel;
     private final NotificationPreferenceRepository preferenceRepository;
 
-    public NotificationDispatcher(
-            EmailNotificationChannel emailChannel,
-            SmsNotificationChannel smsChannel,
-            NotificationPreferenceRepository preferenceRepository) {
-        this.emailChannel = emailChannel;
-        this.smsChannel = smsChannel;
-        this.preferenceRepository = preferenceRepository;
-    }
+//    public NotificationDispatcher(
+//            EmailNotificationChannel emailChannel,
+//            SmsNotificationChannel smsChannel,
+//            NotificationPreferenceRepository preferenceRepository) {
+//        this.emailChannel = emailChannel;
+//        this.smsChannel = smsChannel;
+//        this.preferenceRepository = preferenceRepository;
+//    }
 
     /**
      * @param notification the already-persisted notification
@@ -40,8 +42,8 @@ public class NotificationDispatcher {
     @Async
     public void dispatch(Notification notification, String email, String phone) {
         NotificationPreference prefs = preferenceRepository
-                .findById(notification.getRecipientUserId())
-                .orElseGet(() -> NotificationPreference.defaultsFor(notification.getRecipientUserId()));
+                .findById(Long.valueOf(notification.getRecipientUserId()))
+                .orElseGet(() -> NotificationPreference.defaultsFor(Long.valueOf(notification.getRecipientUserId())));
 
         try {
             if (prefs.isEmailEnabled()) {

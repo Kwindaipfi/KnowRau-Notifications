@@ -15,14 +15,14 @@ public class PreferenceService {
     private final NotificationPreferenceRepository repository;
 
     @Transactional(readOnly = true)
-    public PreferenceResponse get(String userId) {
+    public PreferenceResponse get(Long userId) {
         return PreferenceResponse.from(
                 repository.findById(userId)
                         .orElseGet(() -> NotificationPreference.defaultsFor(userId)));
     }
 
     @Transactional
-    public PreferenceResponse update(String userId, PreferenceRequest request) {
+    public PreferenceResponse update(Long userId, PreferenceRequest request) {
         NotificationPreference prefs = repository.findById(userId)
                 .orElseGet(() -> NotificationPreference.defaultsFor(userId));
         prefs.setEmailEnabled(Boolean.TRUE.equals(request.emailEnabled()));

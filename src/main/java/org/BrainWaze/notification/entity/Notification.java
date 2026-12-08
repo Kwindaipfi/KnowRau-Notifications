@@ -56,7 +56,7 @@ public class Notification {
     private Long id;
 
     @Column(name = "recipient_user_id", nullable = false)
-    private String recipientUserId;
+    private Long recipientUserId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "recipient_role", nullable = false, length = 20)

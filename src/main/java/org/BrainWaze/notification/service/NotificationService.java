@@ -76,11 +76,7 @@ public class NotificationService {
 
         createOutboxJobs(saved, request);
 
-        eventPublisher.publishEvent(
-                new NotificationUnreadCountChangedEvent(
-                        saved.getRecipientUserId()
-                )
-        );
+        eventPublisher.publishEvent(new NotificationUnreadCountChangedEvent(saved.getRecipientUserId()));
 
         return NotificationResponse.from(saved);
     }
@@ -157,7 +153,7 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public Page<NotificationResponse> list(
-            String userId,
+            Long userId,
             boolean unreadOnly,
             int page,
             int size
@@ -183,14 +179,14 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public long unreadCount(String userId) {
+    public long unreadCount(Long userId) {
 
         return repository.countByRecipientUserIdAndReadFalse(userId);
     }
 
     @Transactional
     public NotificationResponse markRead(
-            String userId,
+            Long userId,
             Long notificationId
     ) {
 
@@ -213,7 +209,7 @@ public class NotificationService {
     }
 
     @Transactional
-    public int markAllRead(String userId) {
+    public int markAllRead(Long userId) {
 
         int updated = repository.markAllRead(
                 userId,
@@ -229,7 +225,7 @@ public class NotificationService {
 
     @Transactional
     public void deleteNotification(
-            String userId,
+            Long userId,
             Long notificationId
     ) {
 
@@ -247,7 +243,7 @@ public class NotificationService {
         }
     }
 
-    private void publishUnreadCountChanged(String userId) {
+    private void publishUnreadCountChanged(Long userId) {
 
         eventPublisher.publishEvent(
                 new NotificationUnreadCountChangedEvent(userId)
@@ -255,7 +251,7 @@ public class NotificationService {
     }
 
     private Notification getOwnedNotification(
-            String userId,
+            Long userId,
             Long notificationId
     ) {
 

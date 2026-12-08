@@ -6,7 +6,17 @@ public record NotificationPreferenceResponse(
 
         boolean emailEnabled,
 
-        boolean smsEnabled
+        boolean smsEnabled,
+
+        boolean reminder24HoursEnabled,
+
+        boolean reminder1HourEnabled,
+
+        boolean tutorOffersEnabled,
+
+        boolean reviewNotificationsEnabled,
+
+        boolean announcementsEnabled
 
 ) {
 
@@ -16,7 +26,12 @@ public record NotificationPreferenceResponse(
 
         return new NotificationPreferenceResponse(
                 preference.isEmailEnabled(),
-                preference.isSmsEnabled()
+                preference.isSmsEnabled(),
+                preference.isReminder24HoursEnabled(),
+                preference.isReminder1HourEnabled(),
+                preference.isTutorOffersEnabled(),
+                preference.isReviewNotificationsEnabled(),
+                preference.isAnnouncementsEnabled()
         );
     }
 }

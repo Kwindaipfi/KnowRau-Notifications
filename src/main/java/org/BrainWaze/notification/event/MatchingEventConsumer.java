@@ -18,7 +18,8 @@ public class MatchingEventConsumer {
 
     @KafkaListener(
             topics = "final-match-confirmed-notification",
-            groupId = "${spring.kafka.consumer.group-id}"
+            groupId = "${spring.kafka.consumer.group-id}",
+            containerFactory = "finalMatchKafkaListenerContainerFactory"
     )
     public void consume(FinalMatchConfirmedEvent event) {
 
@@ -46,7 +47,7 @@ public class MatchingEventConsumer {
             );
         }
 
-        if (event.eventId() == null || event.eventId().isBlank()) {
+        if (event.eventId() == null ) {
             throw new InvalidNotificationEventException(
                     "Missing event ID"
             );
@@ -58,15 +59,13 @@ public class MatchingEventConsumer {
             );
         }
 
-        if (event.studentUserId() == null
-                || event.studentUserId().isBlank()) {
+        if (event.studentUserId() == null) {
             throw new InvalidNotificationEventException(
                     "Missing student user ID"
             );
         }
 
-        if (event.tutorUserId() == null
-                || event.tutorUserId().isBlank()) {
+        if (event.tutorUserId() == null) {
             throw new InvalidNotificationEventException(
                     "Missing tutor user ID"
             );

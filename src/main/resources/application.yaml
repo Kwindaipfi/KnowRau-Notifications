@@ -2,6 +2,9 @@ spring:
   application:
     name: KnowRauNotificationService
 
+  flyway:
+    enabled: false
+
   datasource:
     url: jdbc:postgresql://localhost:5436/brainwaze_notification_db
     username: postgres

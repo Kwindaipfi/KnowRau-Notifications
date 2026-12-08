@@ -22,8 +22,7 @@ public class NotificationKafkaConsumerConfig {
     finalMatchConsumerFactory() {
 
         JsonDeserializer<FinalMatchConfirmedEvent> jsonDeserializer = new JsonDeserializer<>(FinalMatchConfirmedEvent.class, false);
-        jsonDeserializer.addTrustedPackages("org.Acadly.BrainWave.dto", "org.BrainWaze.notification.event");
-
+        jsonDeserializer.addTrustedPackages("org.BrainWaze.notification.dto");
         ErrorHandlingDeserializer<FinalMatchConfirmedEvent> valueDeserializer = new ErrorHandlingDeserializer<>(jsonDeserializer);
 
         Map<String, Object> properties = new HashMap<>();

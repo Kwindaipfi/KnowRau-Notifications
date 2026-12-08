@@ -10,7 +10,7 @@ import org.BrainWaze.notification.entity.RecipientRole;
 public record CreateNotificationRequest(
 
         @NotBlank
-        String recipientUserId,
+        Long recipientUserId,
 
         @NotNull
         RecipientRole recipientRole,

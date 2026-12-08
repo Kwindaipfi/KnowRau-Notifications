@@ -15,7 +15,7 @@ public class NotificationIdempotencyLock {
 
         String key = String.join(
                 "|",
-                request.recipientUserId(),
+                String.valueOf(request.recipientUserId()),
                 request.type().name(),
                 request.referenceType(),
                 request.referenceId()
