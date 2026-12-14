@@ -66,6 +66,11 @@ security:
   service:
     token: "notification-service-dev-token-2026"
 
+services:
+  user:
+    base-url: http://localhost:8080
+    service-token: "notification-service-dev-token-2026"
+
 cors:
   allowed-origins:
     - http://localhost:4200

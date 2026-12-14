@@ -56,7 +56,11 @@ public class NotificationService {
                 );
 
         if (existing.isPresent()) {
-            return NotificationResponse.from(existing.get());
+
+            Notification existingNotification = existing.get();
+            // Ensure any newly available delivery channels are created.
+            createOutboxJobs(existingNotification, request);
+            return NotificationResponse.from(existingNotification);
         }
 
         Notification notification = Notification.builder()
