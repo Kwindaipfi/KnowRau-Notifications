@@ -5,7 +5,6 @@ import org.BrainWaze.notification.entity.Notification;
 import org.BrainWaze.notification.entity.NotificationType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import org.springframework.util.StringUtils;
@@ -33,10 +32,24 @@ public class EmailTemplateService {
         context.setVariable("link", link);
 
         if (notification.getType() == NotificationType.SESSION_BOOKED) {
-            return templateEngine.process("email/booking-confirmation", context);
+
+            String bookingReference =
+                    notification.getReferenceId() != null
+                            ? "#" + notification.getReferenceId()
+                            : "N/A";
+
+            context.setVariable("bookingReference", bookingReference);
+
+            return templateEngine.process(
+                    "email/booking-confirmation",
+                    context
+            );
         }
 
-        return templateEngine.process("email/notification", context);
+        return templateEngine.process(
+                "email/notification",
+                context
+        );
     }
 
     private String resolveLink(String link) {
@@ -49,6 +62,7 @@ public class EmailTemplateService {
             return link;
         }
 
-        return appBaseUrl.replaceAll("/$", "") + (link.startsWith("/") ? link : "/" + link);
+        return appBaseUrl.replaceAll("/$", "")
+                + (link.startsWith("/") ? link : "/" + link);
     }
 }

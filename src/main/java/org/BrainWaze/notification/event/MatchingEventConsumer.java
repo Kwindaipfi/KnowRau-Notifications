@@ -25,11 +25,7 @@ public class MatchingEventConsumer {
 
         validateEvent(event);
 
-        log.info(
-                "Processing booking notification event. Event ID: {}, Booking ID: {}",
-                event.eventId(),
-                event.bookingId()
-        );
+        log.info("Processing booking notification event. Event ID: {}, Booking ID: {}", event.eventId(), event.bookingId());
 
         notificationHandler.handleFinalMatchConfirmed(event);
 

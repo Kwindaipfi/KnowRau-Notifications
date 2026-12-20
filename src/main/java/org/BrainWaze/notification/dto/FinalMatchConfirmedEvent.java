@@ -5,7 +5,7 @@ import java.time.LocalTime;
 import java.time.LocalDateTime;
 
 public record FinalMatchConfirmedEvent(
-        Long eventId,
+        String eventId,
         Long bookingId,
         Long requestId,
         Long studentUserId,

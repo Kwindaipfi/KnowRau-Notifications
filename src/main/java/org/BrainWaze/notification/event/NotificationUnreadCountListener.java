@@ -28,15 +28,8 @@ public class NotificationUnreadCountListener {
 
         try {
 
-            long unreadCount = repository
-                    .countByRecipientUserIdAndReadFalse(
-                            event.userId()
-                    );
-
-            webSocketService.sendUnreadCount(
-                    event.userId(),
-                    unreadCount
-            );
+            long unreadCount = repository.countByRecipientUserIdAndReadFalse(event.userId());
+            webSocketService.sendUnreadCount(event.userId(), unreadCount);
 
             log.debug(
                     "Unread count updated for user {}: {}",

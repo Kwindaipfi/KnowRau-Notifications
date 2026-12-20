@@ -29,16 +29,9 @@ public class KafkaConsumerConfig {
                         kafkaTemplate,
                         (record, exception) -> {
 
-                            String deadLetterTopic =
-                                    record.topic() + ".DLT";
+                            String deadLetterTopic = record.topic() + ".DLT";
 
-                            log.error(
-                                    "Kafka event failed permanently. Topic: {}, Partition: {}, Offset: {}",
-                                    record.topic(),
-                                    record.partition(),
-                                    record.offset(),
-                                    exception
-                            );
+                            log.error("Kafka event failed permanently. Topic: {}, Partition: {}, Offset: {}", record.topic(), record.partition(), record.offset(), exception);
 
                             return new TopicPartition(
                                     deadLetterTopic,
