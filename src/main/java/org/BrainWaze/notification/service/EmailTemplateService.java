@@ -5,9 +5,9 @@ import org.BrainWaze.notification.entity.Notification;
 import org.BrainWaze.notification.entity.NotificationType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -15,7 +15,7 @@ public class EmailTemplateService {
 
     private final TemplateEngine templateEngine;
 
-    @Value("${notifications.app.base-url:http://localhost:4200}")
+    @Value("${app.frontend.base-url:http://localhost:4200}")
     private String appBaseUrl;
 
     public String renderNotificationEmail(Notification notification) {
@@ -24,32 +24,43 @@ public class EmailTemplateService {
 
         context.setVariable("title", notification.getTitle());
         context.setVariable("message", notification.getMessage());
-        context.setVariable("notificationType", notification.getType().name());
+        context.setVariable("notificationType", notification.getType());
 
         String link = resolveLink(notification.getLink());
 
         context.setVariable("hasLink", StringUtils.hasText(link));
         context.setVariable("link", link);
 
-        if (notification.getType() == NotificationType.SESSION_BOOKED) {
+        String templateName = resolveTemplateName(notification.getType());
 
-            String bookingReference =
-                    notification.getReferenceId() != null
-                            ? "#" + notification.getReferenceId()
-                            : "N/A";
+        context.setVariable(
+                "bookingReference",
+                StringUtils.hasText(notification.getReferenceId())
+                        ? "#" + notification.getReferenceId()
+                        : "N/A"
+        );
 
-            context.setVariable("bookingReference", bookingReference);
+        return templateEngine.process(templateName, context);
+    }
 
-            return templateEngine.process(
-                    "email/booking-confirmation",
-                    context
-            );
+    private String resolveTemplateName(NotificationType type) {
+
+        if (type == null) {
+            return "email/notification";
         }
 
-        return templateEngine.process(
-                "email/notification",
-                context
-        );
+        return switch (type) {
+            // Booking confirmation
+            case SESSION_BOOKED -> "email/booking-confirmation";
+            // Session reminders
+            case SESSION_REMINDER_24_HOURS -> "email/session-reminder-24-hours";
+            case SESSION_REMINDER_1_HOUR -> "email/session-reminder-1-hour";
+            case SESSION_REMINDER_15_MINUTES -> "email/session-reminder-15-minutes";
+            // Session is starting - student can join classroom
+            case SESSION_REMINDER -> "email/session-starting";
+            // Defaul notification template
+            default -> "email/notification";
+        };
     }
 
     private String resolveLink(String link) {
@@ -58,11 +69,22 @@ public class EmailTemplateService {
             return null;
         }
 
+        link = link.trim();
+
+        // Preserve absolute URLs, including Daily classroom URLs.
         if (link.startsWith("http://") || link.startsWith("https://")) {
             return link;
         }
 
-        return appBaseUrl.replaceAll("/$", "")
-                + (link.startsWith("/") ? link : "/" + link);
+        // Convert relative frontend paths into absolute URLs.
+        String baseUrl = appBaseUrl.endsWith("/")
+                ? appBaseUrl.substring(0, appBaseUrl.length() - 1)
+                : appBaseUrl;
+
+        String path = link.startsWith("/")
+                ? link
+                : "/" + link;
+
+        return baseUrl + path;
     }
 }

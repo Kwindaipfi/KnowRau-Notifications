@@ -32,33 +32,18 @@ import java.time.Instant;
 public class NotificationService {
 
     private final NotificationRepository repository;
-
     private final NotificationOutboxRepository outboxRepository;
-
     private final NotificationIdempotencyLock idempotencyLock;
-
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public NotificationResponse create(CreateNotificationRequest request) {
-
         validateIdempotencyKey(request);
-
-        // Prevent concurrent creation of the same notification.
         idempotencyLock.lock(request);
-
-        var existing = repository
-                .findByRecipientUserIdAndTypeAndReferenceTypeAndReferenceId(
-                        request.recipientUserId(),
-                        request.type(),
-                        request.referenceType(),
-                        request.referenceId()
-                );
+        var existing = repository.findByRecipientUserIdAndTypeAndReferenceTypeAndReferenceId(request.recipientUserId(), request.type(), request.referenceType(), request.referenceId());
 
         if (existing.isPresent()) {
-
             Notification existingNotification = existing.get();
-            // Ensure any newly available delivery channels are created.
             createOutboxJobs(existingNotification, request);
             return NotificationResponse.from(existingNotification);
         }
@@ -77,68 +62,34 @@ public class NotificationService {
                 .build();
 
         Notification saved = repository.saveAndFlush(notification);
-
         createOutboxJobs(saved, request);
-
         eventPublisher.publishEvent(new NotificationUnreadCountChangedEvent(saved.getRecipientUserId()));
-
         return NotificationResponse.from(saved);
     }
 
-    private void validateIdempotencyKey(
-            CreateNotificationRequest request
-    ) {
+    private void validateIdempotencyKey(CreateNotificationRequest request) {
 
-        if (!StringUtils.hasText(request.referenceType())
-                || !StringUtils.hasText(request.referenceId())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "referenceType and referenceId are required for idempotent notifications"
-            );
+        if (!StringUtils.hasText(request.referenceType()) || !StringUtils.hasText(request.referenceId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "referenceType and referenceId are required for idempotent notifications");
         }
     }
 
-    private void createOutboxJobs(
-            Notification notification,
-            CreateNotificationRequest request
-    ) {
+    private void createOutboxJobs(Notification notification, CreateNotificationRequest request) {
 
-        createOutboxJob(
-                notification.getId(),
-                "WEBSOCKET",
-                null
-        );
+        createOutboxJob(notification.getId(), "WEBSOCKET", null);
 
         if (StringUtils.hasText(request.recipientEmail())) {
-
-            createOutboxJob(
-                    notification.getId(),
-                    "EMAIL",
-                    request.recipientEmail()
-            );
+            createOutboxJob(notification.getId(), "EMAIL", request.recipientEmail());
         }
 
         if (StringUtils.hasText(request.recipientPhone())) {
-
-            createOutboxJob(
-                    notification.getId(),
-                    "SMS",
-                    request.recipientPhone()
-            );
+            createOutboxJob(notification.getId(), "SMS", request.recipientPhone());
         }
     }
 
-    private void createOutboxJob(
-            Long notificationId,
-            String channel,
-            String recipientAddress
-    ) {
+    private void createOutboxJob(Long notificationId, String channel, String recipientAddress) {
 
-        if (outboxRepository.existsByNotificationIdAndChannel(
-                notificationId,
-                channel
-        )) {
+        if (outboxRepository.existsByNotificationIdAndChannel(notificationId, channel)) {
             return;
         }
 
@@ -151,64 +102,36 @@ public class NotificationService {
                 .nextAttemptAt(Instant.now())
                 .createdAt(Instant.now())
                 .build();
-
         outboxRepository.save(job);
     }
 
     @Transactional(readOnly = true)
-    public Page<NotificationResponse> list(
-            Long userId,
-            boolean unreadOnly,
-            int page,
-            int size
-    ) {
+    public Page<NotificationResponse> list(Long userId, boolean unreadOnly, int page, int size) {
 
-        Pageable pageable = PageRequest.of(
-                Math.max(page, 0),
-                clampSize(size),
-                Sort.by(Sort.Direction.DESC, "createdAt")
-        );
+        Pageable pageable = PageRequest.of(Math.max(page, 0), clampSize(size), Sort.by(Sort.Direction.DESC, "createdAt"));
 
-        Page<Notification> notifications = unreadOnly
-                ? repository.findByRecipientUserIdAndReadFalseOrderByCreatedAtDesc(
-                userId,
-                pageable
-        )
-                : repository.findByRecipientUserIdOrderByCreatedAtDesc(
-                userId,
-                pageable
-        );
+        Page<Notification> notifications = unreadOnly ? repository.findByRecipientUserIdAndReadFalseOrderByCreatedAtDesc(userId, pageable)
+                : repository.findByRecipientUserIdOrderByCreatedAtDesc(userId, pageable);
 
         return notifications.map(NotificationResponse::from);
     }
 
     @Transactional(readOnly = true)
     public long unreadCount(Long userId) {
-
         return repository.countByRecipientUserIdAndReadFalse(userId);
     }
 
     @Transactional
-    public NotificationResponse markRead(
-            Long userId,
-            Long notificationId
-    ) {
+    public NotificationResponse markRead(Long userId, Long notificationId) {
 
-        Notification notification = getOwnedNotification(
-                userId,
-                notificationId
-        );
+        Notification notification = getOwnedNotification(userId, notificationId);
 
         if (!notification.isRead()) {
-
             notification.setRead(true);
             notification.setReadAt(Instant.now());
-
             repository.save(notification);
-
             publishUnreadCountChanged(userId);
         }
-
         return NotificationResponse.from(notification);
     }
 

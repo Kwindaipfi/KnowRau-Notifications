@@ -15,6 +15,7 @@ public record FinalMatchConfirmedEvent(
         LocalTime startTime,
         LocalTime endTime,
         String bookingStatus,
+        String meetingUrl,
         LocalDateTime occurredAt
 ) {
 }

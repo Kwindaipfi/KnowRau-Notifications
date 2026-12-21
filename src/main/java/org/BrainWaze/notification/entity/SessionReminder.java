@@ -49,6 +49,9 @@ public class SessionReminder {
     @Column(name = "queued_at")
     private Instant queuedAt;
 
+    @Column(name = "meeting_url", length = 1000)
+    private String meetingUrl;
+
     @PrePersist
     protected void onCreate() {
 
@@ -56,8 +59,6 @@ public class SessionReminder {
             createdAt = Instant.now();
         }
 
-        if (status == null) {
-            status = SessionReminderStatus.PENDING;
-        }
+        if (status == null) {status = SessionReminderStatus.PENDING;}
     }
 }

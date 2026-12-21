@@ -100,26 +100,16 @@ public class NotificationDeliveryService {
         );
     }
 
-    private boolean deliverEmail(
-            Notification notification,
-            String email
-    ) {
+    private boolean deliverEmail(Notification notification, String email) {
 
         if (!StringUtils.hasText(email)) {
             return false;
         }
 
-        NotificationPreference preferences =
-                getPreferences(notification.getRecipientUserId());
+        NotificationPreference preferences = getPreferences(notification.getRecipientUserId());
 
         if (!isEmailAllowed(notification.getType(), preferences)) {
-
-            log.info(
-                    "Email delivery skipped for notification {} of type {}. User preference disabled.",
-                    notification.getId(),
-                    notification.getType()
-            );
-
+            log.info("Email delivery skipped for notification {} of type {}. User preference disabled.", notification.getId(), notification.getType());
             return false;
         }
 
@@ -128,11 +118,7 @@ public class NotificationDeliveryService {
         }
 
         emailChannel.send(notification, email);
-
-        log.info(
-                "Email notification {} sent",
-                notification.getId()
-        );
+        log.info("Email notification {} sent", notification.getId());
 
         return true;
     }
@@ -146,8 +132,7 @@ public class NotificationDeliveryService {
             return false;
         }
 
-        NotificationPreference preferences =
-                getPreferences(Long.valueOf(notification.getRecipientUserId()));
+        NotificationPreference preferences = getPreferences(Long.valueOf(notification.getRecipientUserId()));
 
         if (!preferences.isSmsEnabled()) {
             return false;
@@ -165,11 +150,7 @@ public class NotificationDeliveryService {
          * is integrated.
          */
 
-        log.warn(
-                "SMS delivery skipped for notification {}: "
-                        + "no real SMS provider configured",
-                notification.getId()
-        );
+        log.warn("SMS delivery skipped for notification {}: " + "no real SMS provider configured", notification.getId());
 
         return false;
     }
@@ -177,24 +158,16 @@ public class NotificationDeliveryService {
     private NotificationPreference getPreferences(Long userId) {
 
         return preferenceRepository.findById(userId)
-                .orElseGet(() ->
-                        NotificationPreference.defaultsFor(userId)
-                );
+                .orElseGet(() -> NotificationPreference.defaultsFor(userId));
     }
 
-    private boolean isEmailAllowed(
-            NotificationType type,
-            NotificationPreference preferences
-    ) {
+    private boolean isEmailAllowed(NotificationType type, NotificationPreference preferences) {
 
         // Essential transactional notifications cannot be disabled.
-
         switch (type) {
-
             case SESSION_BOOKED:
             case SESSION_CANCELLED:
             case SESSION_RESCHEDULED:
-
             case PAYMENT_SUCCESSFUL:
             case PAYMENT_FAILED:
             case PAYMENT_REFUNDED:
@@ -212,37 +185,30 @@ public class NotificationDeliveryService {
 
             // Session reminders
 
-            case SESSION_REMINDER_24_HOURS ->
-                    preferences.isReminder24HoursEnabled();
-
-            case SESSION_REMINDER_1_HOUR ->
-                    preferences.isReminder1HourEnabled();
+            case SESSION_REMINDER_24_HOURS -> preferences.isReminder24HoursEnabled();
+            case SESSION_REMINDER_1_HOUR -> preferences.isReminder1HourEnabled();
+            case SESSION_REMINDER_15_MINUTES -> preferences.isReminder1HourEnabled();
 
             // Legacy generic reminder:
             // Its interval is unknown, so allow it if either reminder
             // category remains enabled.
 
-            case SESSION_REMINDER ->
-                    preferences.isReminder24HoursEnabled()
-                            || preferences.isReminder1HourEnabled();
+            case SESSION_REMINDER -> preferences.isReminder24HoursEnabled() || preferences.isReminder1HourEnabled();
 
             // Tutor offers
 
             case OFFER_RECEIVED,
                  OFFER_ACCEPTED,
                  OFFER_DECLINED,
-                 REQUEST_SELECTED ->
-                    preferences.isTutorOffersEnabled();
+                 REQUEST_SELECTED -> preferences.isTutorOffersEnabled();
 
             // Reviews
 
-            case REVIEW_RECEIVED ->
-                    preferences.isReviewNotificationsEnabled();
+            case REVIEW_RECEIVED -> preferences.isReviewNotificationsEnabled();
 
             // Announcements
 
-            case ANNOUNCEMENT ->
-                    preferences.isAnnouncementsEnabled();
+            case ANNOUNCEMENT -> preferences.isAnnouncementsEnabled();
 
             // Other notification types retain existing behaviour.
 

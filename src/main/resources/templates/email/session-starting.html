@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your TAMAsi Classroom Is Ready</title>
+</head>
+<body style="margin:0;padding:0;background:#EEEAF8;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="display:none;max-height:0;overflow:hidden;">
+    Your tutoring session is starting now. Join your virtual classroom!
+</div>
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 12px;background:#EEEAF8;">
+    <tr><td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:18px;overflow:hidden;">
+            <tr>
+                <td style="background:linear-gradient(135deg,#4C1D95,#6D28D9,#8B5CF6);padding:38px 30px;text-align:center;">
+                    <h1 style="color:#FFFFFF;margin:0;font-size:30px;">TAMAsi</h1>
+                    <p style="color:#E9D5FF;font-size:12px;letter-spacing:3px;">LEARN · CONNECT · GROW</p>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:35px 40px;text-align:center;">
+                    <div style="display:inline-block;background:#DCFCE7;color:#166534;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:bold;letter-spacing:1px;">
+                        CLASSROOM READY
+                    </div>
+                    <h2 style="color:#1F2937;font-size:27px;margin:22px 0 12px;" th:text="${title}">
+                        Your tutoring session is starting now!
+                    </h2>
+                    <p style="color:#4B5563;font-size:15px;line-height:1.8;" th:text="${message}">
+                        Your virtual classroom is ready. Click below to join your lesson.
+                    </p>
+                    <div style="background:#FAF5FF;border:1px solid #DDD6FE;border-radius:12px;padding:22px;margin-top:25px;">
+                        <p style="color:#7C3AED;font-size:12px;font-weight:bold;letter-spacing:2px;">BOOKING REFERENCE</p>
+                        <h2 style="color:#4C1D95;margin:8px 0;" th:text="${bookingReference}">#12345</h2>
+                    </div>
+                    <div th:if="${hasLink}" style="margin-top:32px;">
+                        <a th:href="${link}" style="display:inline-block;background:#22C55E;color:#FFFFFF;padding:17px 42px;text-decoration:none;border-radius:10px;font-size:16px;font-weight:bold;">
+                            JOIN MY CLASSROOM →
+                        </a>
+                    </div>
+                    <p style="color:#6B7280;font-size:14px;line-height:1.7;margin-top:30px;">
+                        Please allow your browser to access your camera and microphone when prompted.
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <td style="background:#1E1B3A;padding:28px;text-align:center;">
+                    <h3 style="color:#FFFFFF;margin:0;">TAMAsi</h3>
+                    <p style="color:#A78BFA;font-size:11px;letter-spacing:2px;">LEARN · CONNECT · GROW</p>
+                    <p style="color:#9CA3AF;font-size:12px;">© 2026 TAMAsi. All rights reserved.</p>
+                    <p style="color:#6B7280;font-size:11px;">Automated lesson notification. Please do not reply.</p>
+                </td>
+            </tr>
+        </table>
+    </td></tr>
+</table>
+</body>
+</html>

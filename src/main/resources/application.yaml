@@ -25,7 +25,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: kwindaipfi4@gmail.com
-    password: '''''''''''''
+    password: ntdw cbzu tsdk wtvk
     properties:
       mail:
         smtp:

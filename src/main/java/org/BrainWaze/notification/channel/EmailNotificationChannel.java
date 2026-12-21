@@ -34,21 +34,14 @@ public class EmailNotificationChannel implements NotificationChannel {
     }
 
     @Override
-    public void send(
-            Notification notification,
-            String recipientAddress
-    ) {
+    public void send(Notification notification, String recipientAddress) {
 
         if (!isEnabled()) {
-            throw new IllegalStateException(
-                    "TAMAsi email channel is disabled"
-            );
+            throw new IllegalStateException("TAMAsi email channel is disabled");
         }
 
         if (!StringUtils.hasText(recipientAddress)) {
-            throw new IllegalArgumentException(
-                    "Recipient email address is required"
-            );
+            throw new IllegalArgumentException("Recipient email address is required");
         }
 
         try {
@@ -70,13 +63,9 @@ public class EmailNotificationChannel implements NotificationChannel {
 
             helper.setSubject(notification.getTitle());
 
-            String htmlContent =
-                    emailTemplateService.renderNotificationEmail(notification);
+            String htmlContent = emailTemplateService.renderNotificationEmail(notification);
 
-            String plainText =
-                    notification.getTitle()
-                            + "\n\n"
-                            + notification.getMessage();
+            String plainText = notification.getTitle() + "\n\n" + notification.getMessage();
 
             helper.setText(plainText, htmlContent);
 
