@@ -1,4 +1,4 @@
-package org.BrainWaze.notification.service;
+package org.BrainWaze.notification.service.handlers;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,6 +8,8 @@ import org.BrainWaze.notification.dto.FinalMatchConfirmedEvent;
 import org.BrainWaze.notification.entity.NotificationType;
 import org.BrainWaze.notification.entity.RecipientRole;
 
+import org.BrainWaze.notification.service.NotificationService;
+import org.BrainWaze.notification.service.UserEmailResolver;
 import org.springframework.stereotype.Service;
 
 @Service

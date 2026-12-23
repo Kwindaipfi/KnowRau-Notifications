@@ -32,13 +32,7 @@ public class EmailTemplateService {
         context.setVariable("link", link);
 
         String templateName = resolveTemplateName(notification.getType());
-
-        context.setVariable(
-                "bookingReference",
-                StringUtils.hasText(notification.getReferenceId())
-                        ? "#" + notification.getReferenceId()
-                        : "N/A"
-        );
+        context.setVariable("bookingReference", StringUtils.hasText(notification.getReferenceId()) ? "#" + notification.getReferenceId() : "N/A");
 
         return templateEngine.process(templateName, context);
     }
@@ -58,6 +52,13 @@ public class EmailTemplateService {
             case SESSION_REMINDER_15_MINUTES -> "email/session-reminder-15-minutes";
             // Session is starting - student can join classroom
             case SESSION_REMINDER -> "email/session-starting";
+
+            case PAYMENT_REFUNDED,
+                 REFUND_INITIATED,
+                 REFUND_PROCESSING,
+                 REFUND_NEEDS_ATTENTION,
+                 REFUND_FAILED,
+                 REFUND_REVERSED ->"email/refund-notification";
             // Defaul notification template
             default -> "email/notification";
         };
