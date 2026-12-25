@@ -103,4 +103,20 @@ public class NotificationKafkaConsumerConfig {
         factory.setCommonErrorHandler(kafkaErrorHandler);
         return factory;
     }
+
+    @Bean
+    public ConsumerFactory<String, LoginOtpEvent> loginOtpConsumerFactory(KafkaProperties kafkaProperties, SslBundles sslBundles) {
+        return createConsumerFactory(kafkaProperties, sslBundles, LoginOtpEvent.class, "knowrau-notification-login-otp");
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, LoginOtpEvent>
+    loginOtpKafkaListenerContainerFactory(ConsumerFactory<String, LoginOtpEvent> loginOtpConsumerFactory, DefaultErrorHandler kafkaErrorHandler) {
+
+        ConcurrentKafkaListenerContainerFactory<String, LoginOtpEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(loginOtpConsumerFactory);
+        factory.setCommonErrorHandler(kafkaErrorHandler);
+
+        return factory;
+    }
 }

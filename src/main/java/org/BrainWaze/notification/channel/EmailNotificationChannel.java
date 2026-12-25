@@ -147,4 +147,60 @@ public class EmailNotificationChannel implements NotificationChannel {
         }
 
     }
+
+    public void sendLoginOtpEmail(
+            String recipientAddress,
+            String otp,
+            int expiryMinutes) {
+
+        if (!isEnabled()) {
+            throw new IllegalStateException("Email channel is disabled");
+        }
+
+        if (!StringUtils.hasText(recipientAddress)) {
+            throw new IllegalArgumentException("Recipient email is required");
+        }
+
+        if (!StringUtils.hasText(otp) || !otp.matches("\\d{6}")) {
+            throw new IllegalArgumentException("Invalid OTP");
+        }
+
+        try {
+
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            helper.setFrom(
+                    properties.getEmail().getFrom(),
+                    properties.getEmail().getFromName()
+            );
+
+            helper.setTo(recipientAddress);
+
+            helper.setSubject("Your BrainWave login verification code");
+            String html = emailTemplateService.renderLoginOtpEmail(otp, expiryMinutes);
+
+            String plainText = """
+                Your BrainWave login verification code is:
+
+                %s
+
+                This code expires in %d minutes.
+
+                Do not share this code with anyone.
+                If you did not attempt to sign in, you can ignore this email.
+                """.formatted(otp, expiryMinutes);
+
+            helper.setText(plainText, html);
+            mailSender.send(mimeMessage);
+            log.info("Login OTP email sent successfully.");
+
+        } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
+
+            log.error("Failed to send login OTP email.", ex);
+            throw new RuntimeException("Failed to send login OTP email", ex);
+        }
+    }
 }

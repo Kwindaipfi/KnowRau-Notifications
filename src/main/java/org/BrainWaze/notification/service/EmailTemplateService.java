@@ -115,10 +115,15 @@ public class EmailTemplateService {
      */
     public String renderPasswordResetSuccessEmail() {
         Context context = new Context();
+        return templateEngine.process("email/password-reset-success", context);
+    }
 
-        return templateEngine.process(
-                "email/password-reset-success",
-                context
-        );
+    public String renderLoginOtpEmail(String otp, int expiryMinutes) {
+
+        Context context = new Context();
+        context.setVariable("otp", otp);
+        context.setVariable("expiryMinutes", expiryMinutes);
+
+        return templateEngine.process("email/login-otp", context);
     }
 }

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>Your TAMAsi Verification Code</title>
+
+    <style>
+        @media only screen and (max-width: 620px) {
+            .container { width: 100% !important; }
+            .px { padding-left: 22px !important; padding-right: 22px !important; }
+            .hero-title { font-size: 23px !important; }
+            .otp-code { font-size: 32px !important; letter-spacing: 7px !important; }
+        }
+    </style>
+</head>
+
+<body style="margin:0; padding:0; background-color:#EEEAF8;
+             font-family:'Segoe UI', Arial, Helvetica, sans-serif;
+             -webkit-font-smoothing:antialiased;">
+
+<!-- Preheader -->
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;
+            font-size:1px; line-height:1px; color:#EEEAF8;">
+    Your TAMAsi login verification code is inside. It expires in 2 minutes.
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="background-color:#EEEAF8; padding:40px 12px;">
+    <tr>
+        <td align="center">
+
+            <table role="presentation" class="container" width="600"
+                   cellpadding="0" cellspacing="0" border="0"
+                   style="max-width:600px; width:100%; background:#FFFFFF;
+                          border-radius:18px; overflow:hidden;
+                          box-shadow:0 12px 40px rgba(76, 29, 149, 0.15);">
+
+                <!-- Header -->
+                <tr>
+                    <td bgcolor="#6D28D9"
+                        style="background:#6D28D9;
+                               background-image:linear-gradient(135deg, #4C1D95 0%, #6D28D9 55%, #8B5CF6 100%);
+                               padding:38px 30px 55px; text-align:center;">
+
+                        <table role="presentation" cellpadding="0" cellspacing="0"
+                               border="0" align="center">
+                            <tr>
+                                <td style="width:46px; height:46px;
+                                           background:rgba(255,255,255,0.18);
+                                           border:1px solid rgba(255,255,255,0.35);
+                                           border-radius:12px; text-align:center;
+                                           vertical-align:middle; color:#FFFFFF;
+                                           font-size:22px; font-weight:bold;
+                                           font-family:Georgia, serif;">
+                                    T
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h1 style="color:#FFFFFF; margin:14px 0 0;
+                                   font-size:30px; letter-spacing:1px;
+                                   font-weight:800;">
+                            TAMAsi
+                        </h1>
+
+                        <p style="color:#E9D5FF; margin:6px 0 0;
+                                  font-size:12px; letter-spacing:3px;
+                                  text-transform:uppercase;">
+                            Learn &middot; Connect &middot; Grow
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Main content -->
+                <tr>
+                    <td class="px" style="padding:42px 40px 10px; text-align:center;">
+
+                        <span style="display:inline-block; background:#EDE9FE;
+                                     color:#6D28D9; font-size:11px;
+                                     font-weight:bold; letter-spacing:2px;
+                                     padding:7px 16px; border-radius:999px;">
+                            LOGIN VERIFICATION
+                        </span>
+
+                        <h2 class="hero-title"
+                            style="color:#1F2937; font-size:26px;
+                                   line-height:1.3; margin:20px 0 12px;
+                                   font-weight:800;">
+                            Verify your login
+                        </h2>
+
+                        <p style="color:#4B5563; font-size:15px;
+                                  line-height:1.7; margin:0 auto;
+                                  max-width:440px;">
+                            We received a request to sign in to your TAMAsi
+                            account. Use the verification code below to
+                            complete your login.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- OTP Code -->
+                <tr>
+                    <td class="px" style="padding:30px 40px 0;">
+
+                        <table role="presentation" width="100%"
+                               cellpadding="0" cellspacing="0" border="0"
+                               style="background:#FAF5FF;
+                                      border:2px dashed #C4B5FD;
+                                      border-radius:14px;">
+                            <tr>
+                                <td style="padding:30px 20px;
+                                           text-align:center;">
+
+                                    <p style="color:#7C3AED;
+                                              font-size:11px;
+                                              font-weight:bold;
+                                              letter-spacing:2.5px;
+                                              margin:0 0 16px;">
+                                        YOUR VERIFICATION CODE
+                                    </p>
+
+                                    <p class="otp-code"
+                                       style="color:#4C1D95;
+                                              font-size:40px;
+                                              font-weight:800;
+                                              letter-spacing:10px;
+                                              font-family:'Courier New',
+                                              Courier, monospace;
+                                              margin:0;"
+                                       th:text="${otp}">
+                                        123456
+                                    </p>
+
+                                    <p style="color:#6B7280;
+                                              font-size:12px;
+                                              margin:18px 0 0;">
+                                        Enter this code on the TAMAsi
+                                        verification screen.
+                                    </p>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Expiry warning -->
+                <tr>
+                    <td class="px" style="padding:28px 40px 0;">
+
+                        <table role="presentation" width="100%"
+                               cellpadding="0" cellspacing="0" border="0"
+                               style="background:#FFF7ED;
+                                      border-left:4px solid #F59E0B;
+                                      border-radius:8px;">
+                            <tr>
+                                <td style="padding:17px 20px;">
+
+                                    <p style="color:#92400E;
+                                              font-size:14px;
+                                              font-weight:bold;
+                                              margin:0 0 6px;">
+                                        This code expires soon
+                                    </p>
+
+                                    <p style="color:#78350F;
+                                              font-size:13px;
+                                              line-height:1.6;
+                                              margin:0;">
+                                        Your verification code is valid for
+                                        <strong th:text="${expiryMinutes} + ' minutes'">
+                                            2 minutes
+                                        </strong>.
+                                        If it expires, request a new code.
+                                    </p>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Security notice -->
+                <tr>
+                    <td class="px" style="padding:28px 40px 38px;">
+
+                        <table role="presentation" width="100%"
+                               cellpadding="0" cellspacing="0" border="0"
+                               style="border-top:1px solid #EDE9FE;">
+                            <tr>
+                                <td style="padding-top:24px;
+                                           color:#6B7280;
+                                           font-size:13px;
+                                           line-height:1.8;
+                                           text-align:center;">
+
+                                    <strong style="color:#1F2937;">
+                                        Security reminder
+                                    </strong>
+                                    <br>
+
+                                    Never share this verification code
+                                    with anyone. TAMAsi will never ask you
+                                    to disclose your login code.
+
+                                    <br><br>
+
+                                    If you did not attempt to sign in,
+                                    you can safely ignore this email.
+                                    Your account remains secure.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td style="background:#1E1B3A;
+                               padding:28px 30px;
+                               text-align:center;">
+
+                        <p style="color:#FFFFFF; font-size:16px;
+                                  font-weight:800; letter-spacing:1px;
+                                  margin:0 0 4px;">
+                            TAMAsi
+                        </p>
+
+                        <p style="color:#A78BFA; font-size:11px;
+                                  letter-spacing:2px;
+                                  text-transform:uppercase;
+                                  margin:0 0 16px;">
+                            Learn &middot; Connect &middot; Grow
+                        </p>
+
+                        <p style="color:#9CA3AF; font-size:12px;
+                                  margin:0 0 6px;">
+                            &copy; 2026 TAMAsi. All rights reserved.
+                        </p>
+
+                        <p style="color:#6B7280; font-size:11px;
+                                  margin:0;">
+                            This is an automated security email.
+                            Please do not reply.
+                        </p>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>
