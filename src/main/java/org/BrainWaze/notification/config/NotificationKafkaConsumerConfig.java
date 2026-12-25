@@ -1,9 +1,6 @@
 package org.BrainWaze.notification.config;
 
-import org.BrainWaze.notification.dto.BookingCancelledEvent;
-import org.BrainWaze.notification.dto.FinalMatchConfirmedEvent;
-import org.BrainWaze.notification.dto.PasswordResetEvent;
-import org.BrainWaze.notification.dto.RefundStatusUpdatedEvent;
+import org.BrainWaze.notification.dto.*;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
@@ -78,8 +75,7 @@ public class NotificationKafkaConsumerConfig {
     @Bean
     public ConsumerFactory<String, PasswordResetEvent> passwordResetConsumerFactory(KafkaProperties kafkaProperties, SslBundles sslBundles) {
 
-        return createConsumerFactory(kafkaProperties, sslBundles
-                , PasswordResetEvent.class, "knowrau-notification-password-reset");
+        return createConsumerFactory(kafkaProperties, sslBundles, PasswordResetEvent.class, "knowrau-notification-password-reset");
     }
 
     @Bean
@@ -90,6 +86,21 @@ public class NotificationKafkaConsumerConfig {
         factory.setConsumerFactory(passwordResetConsumerFactory);
         factory.setCommonErrorHandler(kafkaErrorHandler);
 
+        return factory;
+    }
+
+    @Bean
+    public ConsumerFactory<String, PasswordResetCompletedEvent>
+    passwordResetCompletedConsumerFactory(KafkaProperties kafkaProperties, SslBundles sslBundles) {
+        return createConsumerFactory(kafkaProperties, sslBundles, PasswordResetCompletedEvent.class, "knowrau-notification-password-reset-completed");
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, PasswordResetCompletedEvent>
+    passwordResetCompletedKafkaListenerContainerFactory(ConsumerFactory<String, PasswordResetCompletedEvent> passwordResetCompletedConsumerFactory, DefaultErrorHandler kafkaErrorHandler) {
+        ConcurrentKafkaListenerContainerFactory<String, PasswordResetCompletedEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(passwordResetCompletedConsumerFactory);
+        factory.setCommonErrorHandler(kafkaErrorHandler);
         return factory;
     }
 }

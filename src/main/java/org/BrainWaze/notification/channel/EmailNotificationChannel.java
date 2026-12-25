@@ -109,4 +109,42 @@ public class EmailNotificationChannel implements NotificationChannel {
             );
         }
     }
+
+    public void sendPasswordResetSuccessEmail(String recipientAddress) {
+        if (!isEnabled()) {
+            throw new IllegalStateException("Email channel is disabled");
+
+        }
+        if (!StringUtils.hasText(recipientAddress)) {
+            throw new IllegalArgumentException("Recipient email is required");
+
+        }
+
+        try {
+
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setFrom(properties.getEmail().getFrom(), properties.getEmail().getFromName());
+            helper.setTo(recipientAddress);
+            helper.setSubject("Your BrainWave password has been successfully changed");
+
+            String html = emailTemplateService.renderPasswordResetSuccessEmail();
+
+            String plainText = """
+                    Your BrainWave password has been successfully changed.
+                    You can now sign in using your new password.
+                    If you did not make this change, please contact BrainWave support immediately.
+                    This is an automated security notification.
+                    """;
+            helper.setText(plainText, html);
+            mailSender.send(mimeMessage);
+            log.info("Password reset confirmation email sent successfully.");
+
+        } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
+            log.error("Failed to send password reset confirmation email.", ex);
+            throw new RuntimeException("Failed to send password reset confirmation email", ex);
+
+        }
+
+    }
 }
