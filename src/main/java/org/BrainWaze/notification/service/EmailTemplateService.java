@@ -22,12 +22,8 @@ public class EmailTemplateService {
         context.setVariable("hasLink", StringUtils.hasText(link));
         context.setVariable("link", link);
         String templateName = resolveTemplateName(notification.getType());
-        context.setVariable(
-                "bookingReference",
-                StringUtils.hasText(notification.getReferenceId())
-                        ? "#" + notification.getReferenceId()
-                        : "N/A"
-        );
+        context.setVariable("bookingReference",
+                StringUtils.hasText(notification.getReferenceId()) ? "#" + notification.getReferenceId() : "N/A");
         return templateEngine.process(templateName, context);
     }
     private String resolveTemplateName(NotificationType type) {
@@ -73,5 +69,12 @@ public class EmailTemplateService {
                 ? link
                 : "/" + link;
         return baseUrl + path;
+    }
+
+    public String renderPasswordResetEmail(String resetLink, int expiryMinutes) {
+        Context context = new Context();
+        context.setVariable("link", resetLink);
+        context.setVariable("expiryMinutes", expiryMinutes);
+        return templateEngine.process("email/password-reset", context);
     }
 }

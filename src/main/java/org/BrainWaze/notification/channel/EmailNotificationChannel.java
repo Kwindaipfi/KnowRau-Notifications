@@ -47,46 +47,64 @@ public class EmailNotificationChannel implements NotificationChannel {
         try {
 
             MimeMessage mimeMessage = mailSender.createMimeMessage();
-
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    mimeMessage,
-                    true,
-                    "UTF-8"
-            );
-
-            helper.setFrom(
-                    properties.getEmail().getFrom(),
-                    properties.getEmail().getFromName()
-            );
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setFrom(properties.getEmail().getFrom(), properties.getEmail().getFromName());
 
             helper.setTo(recipientAddress);
-
             helper.setSubject(notification.getTitle());
-
             String htmlContent = emailTemplateService.renderNotificationEmail(notification);
-
             String plainText = notification.getTitle() + "\n\n" + notification.getMessage();
-
             helper.setText(plainText, htmlContent);
-
             mailSender.send(mimeMessage);
 
-            log.info(
-                    "TAMAsi email sent successfully. Notification ID: {}, Recipient: {}",
-                    notification.getId(),
-                    recipientAddress
-            );
+            log.info("TAMAsi email sent successfully. Notification ID: {}, Recipient: {}", notification.getId(), recipientAddress);
+
+        } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
+            log.error("Failed to send TAMAsi email. Notification ID: {}", notification.getId(), ex);
+            throw new RuntimeException("Failed to send email notification", ex);
+        }
+    }
+
+    public void sendPasswordResetEmail(String recipientAddress, String resetLink, int expiryMinutes) {
+
+        if (!isEnabled()) {
+            throw new IllegalStateException("Email channel is disabled");
+        }
+
+        if (!StringUtils.hasText(recipientAddress)) {
+            throw new IllegalArgumentException("Recipient email is required");
+        }
+
+        if (!StringUtils.hasText(resetLink)) {
+            throw new IllegalArgumentException("Reset link is required");
+        }
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            helper.setFrom(properties.getEmail().getFrom(), properties.getEmail().getFromName());
+            helper.setTo(recipientAddress);
+            helper.setSubject("Reset your BrainWave password");
+
+            String html = emailTemplateService.renderPasswordResetEmail(resetLink, expiryMinutes);
+
+            String plainText = """
+                We received a request to reset your BrainWave password.
+                Use the password reset link provided in this email.
+                This link expires in %d minutes.
+                If you did not request this, ignore this email.
+                """.formatted(expiryMinutes);
+
+            helper.setText(plainText, html);
+            mailSender.send(mimeMessage);
+            log.info("Password reset email sent successfully.");
 
         } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
 
-            log.error(
-                    "Failed to send TAMAsi email. Notification ID: {}",
-                    notification.getId(),
-                    ex
-            );
+            log.error("Failed to send password reset email.", ex);
 
             throw new RuntimeException(
-                    "Failed to send email notification",
+                    "Failed to send password reset email",
                     ex
             );
         }

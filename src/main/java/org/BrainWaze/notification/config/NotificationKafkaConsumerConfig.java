@@ -2,6 +2,7 @@ package org.BrainWaze.notification.config;
 
 import org.BrainWaze.notification.dto.BookingCancelledEvent;
 import org.BrainWaze.notification.dto.FinalMatchConfirmedEvent;
+import org.BrainWaze.notification.dto.PasswordResetEvent;
 import org.BrainWaze.notification.dto.RefundStatusUpdatedEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -69,6 +70,24 @@ public class NotificationKafkaConsumerConfig {
     public ConcurrentKafkaListenerContainerFactory<String, BookingCancelledEvent> bookingCancellationKafkaListenerContainerFactory(ConsumerFactory<String, BookingCancelledEvent> bookingCancellationConsumerFactory, DefaultErrorHandler kafkaErrorHandler) {
         ConcurrentKafkaListenerContainerFactory<String, BookingCancelledEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(bookingCancellationConsumerFactory);
+        factory.setCommonErrorHandler(kafkaErrorHandler);
+
+        return factory;
+    }
+
+    @Bean
+    public ConsumerFactory<String, PasswordResetEvent> passwordResetConsumerFactory(KafkaProperties kafkaProperties, SslBundles sslBundles) {
+
+        return createConsumerFactory(kafkaProperties, sslBundles
+                , PasswordResetEvent.class, "knowrau-notification-password-reset");
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, PasswordResetEvent> passwordResetKafkaListenerContainerFactory(
+            ConsumerFactory<String, PasswordResetEvent> passwordResetConsumerFactory, DefaultErrorHandler kafkaErrorHandler) {
+
+        ConcurrentKafkaListenerContainerFactory<String, PasswordResetEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(passwordResetConsumerFactory);
         factory.setCommonErrorHandler(kafkaErrorHandler);
 
         return factory;
