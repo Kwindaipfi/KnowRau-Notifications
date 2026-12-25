@@ -1,4 +1,4 @@
-package org.BrainWaze.notification.event;
+package org.BrainWaze.notification.event.exceptions;
 
 public class InvalidNotificationEventException
         extends RuntimeException {

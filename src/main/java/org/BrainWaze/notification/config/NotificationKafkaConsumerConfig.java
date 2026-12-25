@@ -1,5 +1,6 @@
 package org.BrainWaze.notification.config;
 
+import org.BrainWaze.notification.dto.BookingCancelledEvent;
 import org.BrainWaze.notification.dto.FinalMatchConfirmedEvent;
 import org.BrainWaze.notification.dto.RefundStatusUpdatedEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -55,6 +56,21 @@ public class NotificationKafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, RefundStatusUpdatedEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(refundConsumerFactory);
         factory.setCommonErrorHandler(kafkaErrorHandler);
+        return factory;
+    }
+
+    @Bean
+    public ConsumerFactory<String, BookingCancelledEvent> bookingCancellationConsumerFactory(
+            KafkaProperties kafkaProperties, SslBundles sslBundles) {
+        return createConsumerFactory(kafkaProperties, sslBundles, BookingCancelledEvent.class, "knowrau-notification-cancellation");
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, BookingCancelledEvent> bookingCancellationKafkaListenerContainerFactory(ConsumerFactory<String, BookingCancelledEvent> bookingCancellationConsumerFactory, DefaultErrorHandler kafkaErrorHandler) {
+        ConcurrentKafkaListenerContainerFactory<String, BookingCancelledEvent> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(bookingCancellationConsumerFactory);
+        factory.setCommonErrorHandler(kafkaErrorHandler);
+
         return factory;
     }
 }

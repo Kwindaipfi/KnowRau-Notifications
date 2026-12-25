@@ -1,4 +1,4 @@
-package org.BrainWaze.notification.entity;
+package org.BrainWaze.notification.entity.enums;
 
 public enum NotificationOutboxStatus {
 

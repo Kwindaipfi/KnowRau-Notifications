@@ -5,8 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.BrainWaze.notification.dto.CreateNotificationRequest;
 import org.BrainWaze.notification.dto.RefundStatusUpdatedEvent;
-import org.BrainWaze.notification.entity.NotificationType;
-import org.BrainWaze.notification.entity.RecipientRole;
+import org.BrainWaze.notification.entity.enums.NotificationType;
+import org.BrainWaze.notification.entity.enums.RecipientRole;
 
 import org.BrainWaze.notification.service.NotificationService;
 import org.BrainWaze.notification.service.UserEmailResolver;

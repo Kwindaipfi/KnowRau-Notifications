@@ -2,6 +2,9 @@ package org.BrainWaze.notification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.BrainWaze.notification.entity.enums.NotificationType;
+import org.BrainWaze.notification.entity.enums.RecipientRole;
+import org.BrainWaze.notification.entity.enums.SessionReminderStatus;
 
 import java.time.Instant;
 

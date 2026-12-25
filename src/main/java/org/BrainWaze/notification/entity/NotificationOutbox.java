@@ -2,6 +2,7 @@ package org.BrainWaze.notification.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.BrainWaze.notification.entity.enums.NotificationOutboxStatus;
 
 import java.time.Instant;
 

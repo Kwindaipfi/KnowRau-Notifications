@@ -1,4 +1,4 @@
-package org.BrainWaze.notification.entity;
+package org.BrainWaze.notification.entity.enums;
 
 public enum NotificationType {
 
@@ -46,5 +46,10 @@ public enum NotificationType {
 
     // Account
     ACCOUNT_UPDATE,
-    SYSTEM
+    SYSTEM,
+
+    //Security
+    PASSWORD_RESET,
+    TWOFA_AUTHENTICATION
+
 }

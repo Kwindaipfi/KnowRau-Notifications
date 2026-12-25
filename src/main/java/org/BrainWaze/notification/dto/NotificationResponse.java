@@ -2,8 +2,8 @@ package org.BrainWaze.notification.dto;
 
 
 import org.BrainWaze.notification.entity.Notification;
-import org.BrainWaze.notification.entity.NotificationType;
-import org.BrainWaze.notification.entity.RecipientRole;
+import org.BrainWaze.notification.entity.enums.NotificationType;
+import org.BrainWaze.notification.entity.enums.RecipientRole;
 
 import java.time.Instant;
 

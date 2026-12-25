@@ -12,7 +12,7 @@ import org.BrainWaze.notification.entity.Notification;
 import org.BrainWaze.notification.entity.NotificationOutbox;
 import org.BrainWaze.notification.entity.NotificationPreference;
 
-import org.BrainWaze.notification.entity.NotificationType;
+import org.BrainWaze.notification.entity.enums.NotificationType;
 import org.BrainWaze.notification.repository.NotificationPreferenceRepository;
 import org.BrainWaze.notification.repository.NotificationRepository;
 

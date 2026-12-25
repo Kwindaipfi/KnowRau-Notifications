@@ -4,12 +4,12 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import org.BrainWaze.notification.entity.NotificationType;
-import org.BrainWaze.notification.entity.RecipientRole;
+import org.BrainWaze.notification.entity.enums.NotificationType;
+import org.BrainWaze.notification.entity.enums.RecipientRole;
 
 public record CreateNotificationRequest(
 
-        @NotBlank
+        @NotNull
         Long recipientUserId,
 
         @NotNull

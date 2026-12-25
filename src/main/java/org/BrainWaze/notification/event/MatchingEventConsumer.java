@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.BrainWaze.notification.dto.FinalMatchConfirmedEvent;
+import org.BrainWaze.notification.event.exceptions.InvalidNotificationEventException;
 import org.BrainWaze.notification.service.handlers.MatchingNotificationHandler;
 
 import org.springframework.kafka.annotation.KafkaListener;

@@ -16,6 +16,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.BrainWaze.notification.entity.enums.NotificationType;
+import org.BrainWaze.notification.entity.enums.RecipientRole;
 
 import java.time.Instant;
 
